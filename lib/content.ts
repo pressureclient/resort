@@ -93,10 +93,10 @@ export const rooms: Room[] = [
     images: [RT('Jsfxk9Mlp2m9X7kUJqveWKzpDOtWZysu6J97aNKQ.webp'), RT('5S2ZyAjCtvFaBr9rSGOth0SSkezHNcX6I0LZ0PLT.webp'), RT('EQw7mRRscOKr3iyIsfJNODntWDsOgrinS8gyGMCZ.webp'), RT('a5V3dmbhFUd7MWQPrC3HDcvnqtKwyYuLPHqRbJdJ.webp'), RT('7GxUFkpFjqluzm3O5390sfbXIXJCkXihMrsPrGAg.webp')],
   },
   {
-    slug: 'luxury-pool-villa-3br', type: 'Villa', name: 'Luxury Pool Villa 3BR', price: 17500, capacity: 17, beds: '3 bedrooms', photosPending: true,
+    slug: 'luxury-pool-villa-3br', type: 'Villa', name: 'Luxury Pool Villa 3BR', price: 17500, capacity: 17, beds: '3 bedrooms',
     summary: 'A 3-bedroom luxury pool villa, good for 15 to 17 guests.',
     description: 'A 3-bedroom luxury villa with a private pool, good for 15 to 17 guests. A great fit for big families and group getaways.',
-    images: [images.pool, images.rooms],
+    images: [images.pool, S('gallery/1vc7vsLUCIdqKb2RdysJ92VrvQOmk7p5Tm4VBVUt.webp'), S('gallery/AwglCnd9aSe8U8S8JgUbbaZJLxGXbk5dvPvaQl0K.webp')],
   },
   {
     slug: 'la-luz-luxury-5br-private-villa', type: 'Villa', name: 'La Luz Luxury 5BR Private Villa', price: 25000, capacity: 25, beds: '5 bedrooms', size: 250,
@@ -105,10 +105,10 @@ export const rooms: Room[] = [
     images: [RT('7R4K4CBM3VfaJ8pU7xUjGbpD8i1BrjIrKAdpm8wu.webp'), RT('y9ryvkqPliS7NCpY4rrSreAnF6M3OmnwZVtJZANP.webp'), RT('9qe5EzHMpqY85gDruiwVFJaUyq6h2zCfoOuwwHjR.webp'), RT('WkhpByLPxyiZzUhzZ1PrJ1hTgxiyCBJHCFySnrLZ.webp'), RT('O5IrHU5cFlsMsOSQhrnoTjbQpM4nCvVgFdA1a6IE.webp')],
   },
   {
-    slug: 'luxury-pool-villa-7br', type: 'Villa', name: 'Luxury Pool Villa 7BR', price: 36000, capacity: 45, beds: '7 bedrooms', photosPending: true,
+    slug: 'luxury-pool-villa-7br', type: 'Villa', name: 'Luxury Pool Villa 7BR', price: 36000, capacity: 45, beds: '7 bedrooms',
     summary: 'A 7-bedroom luxury pool villa, good for 30 to 45 guests.',
     description: 'A 7-bedroom luxury villa with a private pool, good for 30 to 45 guests. Built for company outings, reunions and celebrations.',
-    images: [images.pool, images.rooms],
+    images: [S('cms/images/QmBFMo7yu51AsjFBIovwvucLfq7AjuUkb9uQ98jG.webp'), S('gallery/MiHKsWVCm4h5eWWOh4K6z2wVSc8wSKK1k1ptcJ1y.webp'), S('gallery/4dadAMJ4NSNVDp8bDSN5xMmiYeBMLWMmwat8MBwo.webp')],
   },
 ];
 
@@ -216,7 +216,7 @@ export const arrival = [
 
 export const faqs = [
   { group: 'Booking', q: 'What time is check-in and check-out?', a: 'Standard check-in is at 2:00 PM and check-out is at 12:00 PM noon. Early check-in or late check-out may be arranged subject to availability and may incur additional charges. Please contact us in advance.' },
-  { group: 'Booking', q: 'What is your cancellation policy?', a: 'Cancellations made 7 or more days before check-in receive a full refund. Cancellations 3-6 days before check-in forfeit 50% of the total. Cancellations within 72 hours or no-shows forfeit the full amount. Peak season dates have a 14-day cancellation policy.' },
+  { group: 'Booking', q: 'What is your cancellation policy?', a: 'Cancellation is free up to 48 hours before check-in. You can cancel online from your booking page, or contact us for help.' },
   { group: 'Booking', q: 'How do I make a group or event booking?', a: 'For group bookings of 5 rooms or more, corporate events, weddings or private functions, please email laluzbeachresortmailbox@gmail.com or call +63 (934) 717 4970. We offer tailored packages and special group rates.' },
   { group: 'Services', q: 'Do you offer airport transfers?', a: 'Yes. Please contact our team at least 48 hours before arrival to arrange this service. Rates vary by pick-up location.' },
   { group: 'Services', q: 'Do you have facilities for children?', a: 'Absolutely! We welcome families. Baby cots and high chairs are available on request. Ask our team about activities for kids during your stay.' },
