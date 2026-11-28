@@ -4,7 +4,7 @@ export const site = {
   fullName: 'La Luz Beach Resort',
   tagline: 'No.1 Beach Front in Laiya Batangas',
   footerLine: 'A beachfront retreat on the shores of Laiya, where the rain forest meets the sea.',
-  email: 'support@laluzbeachandresort.com',
+  email: 'laluzbeachresortmailbox@gmail.com',
   phone: '+63 (934) 717 4970',
   address: 'Laiya-Aplaya San Juan, Batangas, Philippines',
   mapQuery: 'Laiya-Aplaya San Juan, Batangas, Philippines',
