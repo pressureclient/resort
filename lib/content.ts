@@ -217,7 +217,7 @@ export const arrival = [
 export const faqs = [
   { group: 'Booking', q: 'What time is check-in and check-out?', a: 'Standard check-in is at 2:00 PM and check-out is at 12:00 PM noon. Early check-in or late check-out may be arranged subject to availability and may incur additional charges. Please contact us in advance.' },
   { group: 'Booking', q: 'What is your cancellation policy?', a: 'Cancellation is free up to 48 hours before check-in. You can cancel online from your booking page, or contact us for help.' },
-  { group: 'Booking', q: 'How do I make a group or event booking?', a: 'For group bookings of 5 rooms or more, corporate events, weddings or private functions, please email laluzbeachresortmailbox@gmail.com or call +63 (934) 717 4970. We offer tailored packages and special group rates.' },
+  { group: 'Booking', q: 'How do I make a group or event booking?', a: 'For group bookings of 5 rooms or more, corporate events, weddings or private functions, please email laluzbeachresortmailbox@gmail.com. We offer tailored packages and special group rates.' },
   { group: 'Services', q: 'Do you offer airport transfers?', a: 'Yes. Please contact our team at least 48 hours before arrival to arrange this service. Rates vary by pick-up location.' },
   { group: 'Services', q: 'Do you have facilities for children?', a: 'Absolutely! We welcome families. Baby cots and high chairs are available on request. Ask our team about activities for kids during your stay.' },
   { group: 'Dining', q: 'Is breakfast included in the room rate?', a: 'Yes. Our current room rates are already 50% off and include breakfast, lunch and dinner.' },

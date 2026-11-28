@@ -130,7 +130,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
           <Link href="/" className="btn btn-ghost">Back to home</Link>
           {canCancel && !askCancel && <Link href={`${link}&cancel=1`} className="btn btn-ghost">Cancel this booking</Link>}
         </div>
-        <p className="small muted" style={{ marginTop: 16 }}>Questions? Email <a className="link" href={`mailto:${site.email}`}>{site.email}</a> or call {site.phone}.</p>
+        <p className="small muted" style={{ marginTop: 16 }}>Questions? Email <a className="link" href={`mailto:${site.email}`}>{site.email}</a>.</p>
       </div>
     </section>
   );

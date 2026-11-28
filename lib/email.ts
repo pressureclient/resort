@@ -28,7 +28,7 @@ function layout(title: string, body: string) {
 <h1 style="margin:0 0 18px;font-size:22px;font-weight:600">${esc(title)}</h1>
 ${body}
 </div>
-<p style="font-size:12px;color:#7a7f78;margin:16px 4px">${esc(site.fullName)} · ${esc(site.address)} · ${esc(site.phone)}</p>
+<p style="font-size:12px;color:#7a7f78;margin:16px 4px">${esc(site.fullName)} · ${esc(site.address)}</p>
 </div></body></html>`;
 }
 

@@ -37,7 +37,6 @@ export default function Footer() {
             <h4>Contact</h4>
             <ul>
               <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-              <li><a href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}>{site.phone}</a></li>
               <li>{site.address}</li>
             </ul>
           </div>
