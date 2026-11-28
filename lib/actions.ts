@@ -5,10 +5,27 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { isConfigured, supabaseServer } from './supabase/server';
 import { isIsoDate } from './format';
+import { emailEnabled, mailBookingCreated, mailEnquiry, mailGuestCancelled, mailReceiptUploaded, mailStatusChanged, type BookingMail } from './email';
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
+
+type SB = Awaited<ReturnType<typeof supabaseServer>>;
+/** Booking details for an email, read with the guest's private link. */
+async function bookingForMail(sb: SB, ref: string, token: string): Promise<BookingMail | null> {
+  const { data } = await sb.rpc('get_booking', { p_ref: ref, p_token: token, p_email: null });
+  return ((data as BookingMail[] | null) ?? [])[0] ?? null;
+}
+/** Booking details for an email, read by an admin. */
+async function bookingForMailById(sb: SB, id: string): Promise<BookingMail | null> {
+  const { data } = await sb.from('bookings')
+    .select('ref, access_token, guest_name, guest_email, phone, rooms, check_in, check_out, adults, children, total, payment_method, notes, room:room_id(name)')
+    .eq('id', id).maybeSingle();
+  if (!data) return null;
+  const d = data as unknown as BookingMail & { room: { name: string } | null };
+  return { ...d, room_name: d.room?.name ?? 'Room' };
+}
 const notReady: FormState = { error: 'Bookings are not connected yet. Add the Supabase keys to go live.' };
 
 function safeNext(v: string) {
@@ -84,7 +101,14 @@ export async function createBooking(_: FormState, fd: FormData): Promise<FormSta
     p_payment_method_id: pm,
   });
   if (error) return { error: error.message };
-  const b = data as { ref: string; access_token: string };
+  const b = data as { ref: string; access_token: string; payment_method: string | null };
+  if (emailEnabled) {
+    const [full, { data: pm }] = await Promise.all([
+      bookingForMail(sb, b.ref, b.access_token),
+      sb.from('payment_methods').select('details').eq('name', b.payment_method ?? '').maybeSingle(),
+    ]);
+    if (full) await mailBookingCreated(full, await origin(), (pm as { details: string } | null)?.details);
+  }
   revalidatePath('/account');
   redirect(`/booking/${b.ref}?t=${b.access_token}&new=1`);
 }
@@ -128,6 +152,10 @@ export async function uploadReceipt(_: FormState, fd: FormData): Promise<FormSta
   if (up.error) return { error: 'Upload failed. Please try again, or email the receipt to us.' };
   const { error } = await sb.rpc('attach_receipt', { p_ref: ref, p_token: token, p_path: path });
   if (error) return { error: error.message };
+  if (emailEnabled) {
+    const full = await bookingForMail(sb, ref, token);
+    await mailReceiptUploaded(ref, full?.guest_name ?? 'A guest', await origin());
+  }
   revalidatePath(`/booking/${ref}`);
   redirect(`/booking/${ref}?t=${token}&uploaded=1`);
 }
@@ -150,7 +178,11 @@ export async function cancelBookingByToken(fd: FormData) {
   const ref = str(fd, 'ref');
   const token = str(fd, 'token');
   const sb = await supabaseServer();
-  await sb.rpc('cancel_booking_by_token', { p_ref: ref, p_token: token });
+  const { error } = await sb.rpc('cancel_booking_by_token', { p_ref: ref, p_token: token });
+  if (!error && emailEnabled) {
+    const full = await bookingForMail(sb, ref, token);
+    if (full) await mailGuestCancelled(full, await origin());
+  }
   revalidatePath('/account');
   redirect(`/booking/${ref}?t=${token}`);
 }
@@ -163,7 +195,13 @@ export async function setBookingStatus(fd: FormData) {
   if (!STATUSES.includes(status)) return;
   const sb = await supabaseServer();
   // Row level security only lets admins update bookings.
-  await sb.from('bookings').update({ status }).eq('id', str(fd, 'id'));
+  const id = str(fd, 'id');
+  const { data: before } = await sb.from('bookings').select('status').eq('id', id).maybeSingle();
+  const { error } = await sb.from('bookings').update({ status }).eq('id', id);
+  if (!error && emailEnabled && (status === 'confirmed' || status === 'cancelled') && before?.status !== status) {
+    const full = await bookingForMailById(sb, id);
+    if (full) await mailStatusChanged(full, status, await origin());
+  }
   revalidatePath('/admin');
 }
 
@@ -186,6 +224,7 @@ export async function sendEnquiry(_: FormState, fd: FormData): Promise<FormState
     message: [str(fd, 'subject') && `[${str(fd, 'subject')}]`, str(fd, 'message')].filter(Boolean).join(' ').slice(0, 2000) || null,
   });
   if (error) return { error: 'Could not send right now. Please email us instead.' };
+  await mailEnquiry({ name, email, phone: str(fd, 'phone') || null, message: [str(fd, 'subject'), str(fd, 'message')].filter(Boolean).join('\n') });
   return { ok: 'Thanks. Our reservations team will reply within 24 hours.' };
 }
 
@@ -214,7 +253,12 @@ export async function setPaymentStatus(fd: FormData) {
   const sb = await adminClient();
   const status = str(fd, 'payment_status');
   if (!['unpaid', 'receipt_uploaded', 'paid'].includes(status)) return;
-  await sb.from('bookings').update({ payment_status: status }).eq('id', str(fd, 'id'));
+  const id = str(fd, 'id');
+  const { error } = await sb.from('bookings').update({ payment_status: status }).eq('id', id);
+  if (!error && emailEnabled && status === 'paid') {
+    const full = await bookingForMailById(sb, id);
+    if (full) await mailStatusChanged(full, 'paid', await origin());
+  }
   revalidatePath('/admin');
 }
 
