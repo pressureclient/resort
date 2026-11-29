@@ -40,22 +40,35 @@ ${body}
 const row = (k: string, v: string) => `<tr><td style="padding:6px 0;color:#6b716a;font-size:14px">${esc(k)}</td><td style="padding:6px 0;text-align:right;font-size:14px"><b>${esc(v)}</b></td></tr>`;
 const button = (href: string, label: string) => `<p style="margin:22px 0"><a href="${esc(href)}" style="background:#3e7b4f;color:#fff;text-decoration:none;padding:12px 20px;display:inline-block;font-size:14px">${esc(label)}</a></p>`;
 
+/** Plain-text copy of the email, sent alongside the HTML (spam filters like having both). */
+function toText(html: string) {
+  return html
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, '$2: $1')
+    .replace(/<\/(p|h1|tr|pre|table|div)>/gi, '\n')
+    .replace(/<\/td>\s*<td[^>]*>/gi, ': ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .split('\n').map((l) => l.trim()).filter((l, i, a) => l || (a[i - 1] ?? '') !== '').join('\n').trim();
+}
+
 async function send(to: string | undefined | null, subject: string, html: string, replyTo?: string | null) {
   if (!emailEnabled || !to) return;
   const from = `${site.fullName} <${fromAddress}>`;
   const reply = replyTo || replyAddress;
+  const text = toText(html);
   try {
     if (resendKey) {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to: to.split(',').map((x) => x.trim()).filter(Boolean), subject, html, reply_to: reply }),
+        body: JSON.stringify({ from, to: to.split(',').map((x) => x.trim()).filter(Boolean), subject, html, text, reply_to: reply }),
       });
       if (!res.ok) console.error('email failed', subject, res.status, await res.text());
       return;
     }
     const t = mailer();
-    if (t) await t.sendMail({ from, to, subject, html, replyTo: reply });
+    if (t) await t.sendMail({ from, to, subject, html, text, replyTo: reply });
   } catch (e) {
     // A failed email must never break a booking.
     console.error('email failed', subject, e instanceof Error ? e.message : e);
