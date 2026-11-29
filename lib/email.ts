@@ -2,18 +2,23 @@ import nodemailer from 'nodemailer';
 import { site } from './site';
 import { money2, prettyDate } from './format';
 
-// Booking emails are sent from the resort's Gmail through Gmail SMTP.
-// Set in Vercel: GMAIL_USER (the Gmail address) and GMAIL_APP_PASSWORD (a Google app password).
-// NOTIFY_EMAIL is where staff alerts go (defaults to GMAIL_USER). Without these, no email is sent.
+// Booking emails. Preferred: Resend, sending from the resort's own domain.
+//   RESEND_API_KEY (from resend.com), EMAIL_FROM (default bookings@booklaluzbeachresort.com).
+// Fallback: Gmail SMTP with GMAIL_USER and GMAIL_APP_PASSWORD.
+// Guest replies go to REPLY_TO (default GMAIL_USER). Staff alerts go to NOTIFY_EMAIL (comma-separated).
+// Without either set up, no email is sent.
+const resendKey = process.env.RESEND_API_KEY;
 const user = process.env.GMAIL_USER;
 const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, '');
-const notifyTo = process.env.NOTIFY_EMAIL || user;
+const fromAddress = process.env.EMAIL_FROM || (resendKey ? 'bookings@booklaluzbeachresort.com' : user);
+const replyAddress = process.env.REPLY_TO || user || fromAddress;
+const notifyTo = process.env.NOTIFY_EMAIL || replyAddress;
 
-export const emailEnabled = Boolean(user && pass);
+export const emailEnabled = Boolean(resendKey || (user && pass));
 
 let transport: nodemailer.Transporter | null = null;
 function mailer() {
-  if (!emailEnabled) return null;
+  if (!user || !pass) return null;
   transport ??= nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass } });
   return transport;
 }
@@ -36,10 +41,21 @@ const row = (k: string, v: string) => `<tr><td style="padding:6px 0;color:#6b716
 const button = (href: string, label: string) => `<p style="margin:22px 0"><a href="${esc(href)}" style="background:#3e7b4f;color:#fff;text-decoration:none;padding:12px 20px;display:inline-block;font-size:14px">${esc(label)}</a></p>`;
 
 async function send(to: string | undefined | null, subject: string, html: string, replyTo?: string | null) {
-  const t = mailer();
-  if (!t || !to) return;
+  if (!emailEnabled || !to) return;
+  const from = `${site.fullName} <${fromAddress}>`;
+  const reply = replyTo || replyAddress;
   try {
-    await t.sendMail({ from: `"${site.fullName}" <${user}>`, to, subject, html, replyTo: replyTo || user });
+    if (resendKey) {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to: to.split(',').map((x) => x.trim()).filter(Boolean), subject, html, reply_to: reply }),
+      });
+      if (!res.ok) console.error('email failed', subject, res.status, await res.text());
+      return;
+    }
+    const t = mailer();
+    if (t) await t.sendMail({ from, to, subject, html, replyTo: reply });
   } catch (e) {
     // A failed email must never break a booking.
     console.error('email failed', subject, e instanceof Error ? e.message : e);
